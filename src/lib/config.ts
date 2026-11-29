@@ -28,7 +28,7 @@ export const defaultConfig: AppConfig = {
   calendar: { showApple: false, weekStart: 0, defaultReminder: 10, feeds: [] },
   brief: { morning: true, morningAt: '08:00', evening: true, eveningAt: '19:00', away: true },
   tv: { shortcuts: [] },
-  browsing: { adblock: true, allowAds: [], annoyances: true, popups: true, popupSites: [], bookmarks: [], sleepMinutes: SLEEP_DEFAULT, savePasswords: true, fillPasswords: true },
+  browsing: { adblock: true, allowAds: [], annoyances: true, popups: true, popupSites: [], bookmarks: [], bookmarksBar: true, sleepMinutes: SLEEP_DEFAULT, savePasswords: true, fillPasswords: true },
   study: { ocrLanguages: [], examBlock: ['youtube.com', 'netflix.com', 'tiktok.com', 'instagram.com', 'reddit.com', 'x.com', 'twitter.com', 'facebook.com', 'twitch.tv', 'hulu.com', 'disneyplus.com', 'max.com'], quietFocus: true, classRemindMinutes: 15, commuteMinutes: 30 },
   canvas: { base: '', feed: '', token: '', remindHours: 24, done: [], added: [] },
   setup: { dismissed: false, notificationsReviewed: false },
@@ -131,6 +131,7 @@ export function mergeConfig(input: Partial<AppConfig> | null | undefined): AppCo
       popups: input.browsing?.popups !== false,
       popupSites: cleanSites(input.browsing?.popupSites),
       bookmarks: cleanShortcuts(input.browsing?.bookmarks, 200),
+      bookmarksBar: input.browsing?.bookmarksBar !== false,
       // A choice the person made stays; 15 without one was the old default for every computer.
       sleepMinutes: SLEEP_CHOICES.includes(Number(input.browsing?.sleepMinutes)) && (input.browsing?.sleepChosen || Number(input.browsing?.sleepMinutes) !== 15) ? Number(input.browsing!.sleepMinutes) : SLEEP_DEFAULT,
       sleepChosen: input.browsing?.sleepChosen === true,

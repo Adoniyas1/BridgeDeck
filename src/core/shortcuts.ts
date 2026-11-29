@@ -2,10 +2,11 @@ import { askChatGPT, toggleChatPanel } from './chatgpt'
 import { createStore, useStore } from './store'
 import { closeTab, newTab, openWebTab, reopenClosedTab, splitTab, tabsStore, unsplit } from './tabs'
 import { pinsStore } from './pins'
+import { setConfig } from './config'
 
 /** Shortcuts that work all over BridgeDeck, web pages included (src-tauri/src/webkeys.rs passes
  *  them on from a focused page). `key` is what's pressed with ⌘ on a Mac, Ctrl on Windows. */
-export type ShortcutName = 'search' | 'chatgpt' | 'ask' | 'shortcuts' | 'new-tab' | 'close-tab' | 'reopen-tab' | 'address' | 'code' | 'split' | 'jarvis'
+export type ShortcutName = 'search' | 'chatgpt' | 'ask' | 'shortcuts' | 'new-tab' | 'close-tab' | 'reopen-tab' | 'address' | 'code' | 'split' | 'jarvis' | 'bookmark' | 'bookmarks-bar'
 export const SHORTCUTS: Array<{ keys: string; what: string; name?: ShortcutName; shift?: boolean; key?: string }> = [
   { keys: 'K', what: 'Search everything: tabs, notes, books, bookmarks, history', name: 'search', key: 'k' },
   { keys: 'J', what: 'Open or close the ChatGPT panel', name: 'chatgpt', key: 'j' },
@@ -19,6 +20,8 @@ export const SHORTCUTS: Array<{ keys: string; what: string; name?: ShortcutName;
   { keys: 'W', what: 'Close the tab', name: 'close-tab', key: 'w' },
   { keys: 'Shift T', what: 'Open the tab closed last again', name: 'reopen-tab', shift: true, key: 't' },
   { keys: 'L', what: 'The address bar (a web page), or a new tab’s search', name: 'address', key: 'l' },
+  { keys: 'D', what: 'Bookmark the web page (again: take the bookmark away)', name: 'bookmark', key: 'd' },
+  { keys: 'Shift B', what: 'Show or hide the bookmarks bar', name: 'bookmarks-bar', shift: true, key: 'b' },
 ]
 /** Ctrl on every computer (as in browsers). */
 export const CTRL_SHORTCUTS = [{ keys: 'Ctrl Tab', what: 'Next tab (Ctrl Shift Tab: the one before)' }]
@@ -36,7 +39,10 @@ export const overlayOpen = () => paletteStore.get() || shortcutsHelpStore.get() 
 
 /** A Browser command for the Browser tab or a web page's tab to carry out (it's on screen when one
  *  is sent). `adopt`: a page moved out into its own tab comes back as a Browser tab (`page` is its id). */
-export const browserCommandStore = createStore<{ name: 'new-tab' | 'close-tab' | 'address' | 'open' | 'adopt'; url?: string; page?: string; title?: string; at: number } | null>(null)
+export const browserCommandStore = createStore<{ name: 'new-tab' | 'close-tab' | 'address' | 'open' | 'adopt' | 'bookmark'; url?: string; page?: string; title?: string; at: number } | null>(null)
+
+/** Whether the tab showing is a web page. */
+const onWebPage = () => { const { active, dynamic } = tabsStore.get(); return dynamic.find(t => t.id === active)?.kind === 'web' }
 
 /** Opens a web address (or a search) in a tab of its own. */
 export function openInBrowser(url: string) {
@@ -97,6 +103,11 @@ export function runShortcut(name: ShortcutName, from: { text?: string; url?: str
       if (!pinsStore.get().includes(active)) closeTab(active)
       return true
     }
+    case 'bookmark':
+      if (!onWebPage()) return false
+      browserCommandStore.set({ name, at: Date.now() })
+      return true
+    case 'bookmarks-bar': setConfig(c => ({ ...c, browsing: { ...c.browsing, bookmarksBar: !c.browsing.bookmarksBar } })); return true
     case 'address': {
       const { active, dynamic } = tabsStore.get()
       const kind = dynamic.find(t => t.id === active)?.kind

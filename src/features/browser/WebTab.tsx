@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { listen } from '@tauri-apps/api/event'
-import { ArrowLeft, ArrowRight, ExternalLink, RotateCw, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ExternalLink, RotateCw, Star, X } from 'lucide-react'
 import { browserClose, browserGo, browserHas, isTauri, openExternal } from '../../lib/bridge'
-import { browserCommandStore, useOverlayOpen } from '../../core/shortcuts'
+import { browserCommandStore, MOD, useOverlayOpen } from '../../core/shortcuts'
+import { useConfig } from '../../core/config'
 import { useStore } from '../../core/store'
 import { retitleTab, tabsStore, type DynamicTab } from '../../core/tabs'
 import { pageName } from './model'
 import { usePagePlacement } from './placement'
 import PopupBar from './PopupBar'
 import { PasswordKey } from './PasswordBar'
-import { blockerChangedStore, remember } from './state'
+import { BookmarksBar } from './Bookmarks'
+import { blockerChangedStore, remember, toggleBookmark } from './state'
 import { AdShield } from './WebSettings'
 
 /** A web page in a BridgeDeck tab of its own, like a browser's tab: its own native page
@@ -27,6 +29,9 @@ export default function WebTab({ tab, active: onScreen }: { tab: DynamicTab; act
   const go = useRef<string | null>(null)
   const address = useRef<HTMLInputElement>(null)
   const command = useStore(browserCommandStore)
+  const bookmarks = useConfig().browsing.bookmarks
+  const isWeb = /^https?:/.test(url)
+  const marked = isWeb && bookmarks.some(b => b.url === url)
 
   // A page that isn't there any more (it was closed) opens again at its address.
   const [checked, setChecked] = useState(!isTauri())
@@ -53,9 +58,11 @@ export default function WebTab({ tab, active: onScreen }: { tab: DynamicTab; act
 
   // Closing this tab closes its page.
   useEffect(() => () => { if (page && isTauri()) void browserClose(page).catch(() => undefined) }, [page])
-  // ⌘L: the address bar, when this is the tab showing.
+  // ⌘L: the address bar; ⌘D: bookmark the page (when this is the tab showing).
   useEffect(() => {
-    if (command?.name === 'address' && tabsStore.get().active === tab.id) { address.current?.focus(); address.current?.select() }
+    if (!command || tabsStore.get().active !== tab.id) return
+    if (command.name === 'address') { address.current?.focus(); address.current?.select() }
+    if (command.name === 'bookmark') toggleBookmark({ url, title })
   }, [command])
 
   function navigate(where: string) {
@@ -74,8 +81,10 @@ export default function WebTab({ tab, active: onScreen }: { tab: DynamicTab; act
       <AdShield url={url} />
       <input ref={address} value={typed} onChange={e => setTyped(e.target.value)} onFocus={e => e.target.select()} placeholder="Search, or type a web address" spellCheck={false} />
       <PasswordKey tab={page} ready={loading ? '' : url} />
+      <button type="button" className={`cal-icon${marked ? ' starred' : ''}`} disabled={!isWeb} title={marked ? 'Remove the bookmark' : `Bookmark this page (${MOD} D)`} aria-pressed={marked} onClick={() => toggleBookmark({ url, title })}><Star size={15} fill={marked ? 'currentColor' : 'none'} /></button>
       <button type="button" className="cal-icon" disabled={!/^https?:/.test(url)} title="Open this page in your own browser" onClick={() => void openExternal(url).catch(e => setError(String(e)))}><ExternalLink size={15} /></button>
     </form>
+    <BookmarksBar onOpen={navigate} />
     {error && <p className="cal-error">{error}</p>}
     <PopupBar tab={page} />
     <div ref={area} className="browser-area" />

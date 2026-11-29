@@ -13,6 +13,8 @@ describe('shortcuts', () => {
     expect(shortcutFor(key('k', { ctrlKey: true, altKey: true }), false)).toBeNull()
     expect(shortcutFor(key('k'), false)).toBeNull()
     expect(shortcutFor(key('/', { metaKey: true }), true)).toBe('shortcuts')
+    expect(shortcutFor(key('d', { ctrlKey: true }), false)).toBe('bookmark')
+    expect(shortcutFor(key('B', { metaKey: true, shiftKey: true }), true)).toBe('bookmarks-bar')
   })
 
   it('asks about a passage', () => {

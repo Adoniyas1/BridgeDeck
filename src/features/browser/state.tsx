@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import { browserSleepSettings, isTauri, notesCreate, notesSave, passwordsSettings, type Note } from '../../lib/bridge'
-import { configStore } from '../../core/config'
+import { configStore, setConfig } from '../../core/config'
 import { mailPage } from '../mail/model'
 import { bridgeLinkStore } from '../../core/bridgelink'
 import { notify } from '../../core/notify'
@@ -34,6 +34,18 @@ export function clearHistory() {
   historyStore.set([])
   try { localStorage.removeItem(HISTORY_KEY) } catch { /* nothing to clear */ }
 }
+
+/** Bookmarks a page, or takes its bookmark away (web pages only). */
+export function toggleBookmark(page: { url: string; title: string }) {
+  if (!/^https?:/.test(page.url)) return
+  setConfig(c => {
+    const has = c.browsing.bookmarks.some(b => b.url === page.url)
+    const bookmarks = has ? c.browsing.bookmarks.filter(b => b.url !== page.url) : [...c.browsing.bookmarks, { url: page.url, name: pageName(page).slice(0, 80) }].slice(-200)
+    return { ...c, browsing: { ...c.browsing, bookmarks } }
+  })
+}
+export const removeBookmark = (url: string) => setConfig(c => ({ ...c, browsing: { ...c.browsing, bookmarks: c.browsing.bookmarks.filter(b => b.url !== url) } }))
+export const toggleBookmarksBar = () => setConfig(c => ({ ...c, browsing: { ...c.browsing, bookmarksBar: !c.browsing.bookmarksBar } }))
 
 /** A file a web page downloaded (to the Downloads folder; src-tauri/src/browser.rs). */
 export type Download = { url: string; path: string; state: 'started' | 'done' | 'failed'; at: number }

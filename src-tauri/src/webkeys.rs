@@ -10,7 +10,7 @@ use tauri::{AppHandle, Emitter, Manager, Url};
 
 const HOST: &str = "bridgedeck.invalid";
 /// The shortcuts a page can ask for (the window's own list is in src/core/shortcuts.ts).
-const KEYS: &[&str] = &["search", "chatgpt", "ask", "shortcuts", "new-tab", "close-tab", "reopen-tab", "address", "code", "jarvis"];
+const KEYS: &[&str] = &["search", "chatgpt", "ask", "shortcuts", "new-tab", "close-tab", "reopen-tab", "address", "code", "jarvis", "bookmark", "bookmarks-bar"];
 const MAX_TEXT: usize = 3000;
 
 /// Runs in every page (main frame) before its own scripts.
@@ -18,8 +18,8 @@ pub const SCRIPT: &str = r#"(() => {
   if (window.__bridgedeckKeys) return;
   window.__bridgedeckKeys = true;
   const mac = /Mac/.test(navigator.platform);
-  const plain = { k: 'search', j: 'chatgpt', '/': 'shortcuts', t: 'new-tab', w: 'close-tab', l: 'address' };
-  const shifted = { a: 'ask', o: 'code', j: 'jarvis', t: 'reopen-tab' };
+  const plain = { k: 'search', j: 'chatgpt', '/': 'shortcuts', t: 'new-tab', w: 'close-tab', l: 'address', d: 'bookmark' };
+  const shifted = { a: 'ask', o: 'code', j: 'jarvis', t: 'reopen-tab', b: 'bookmarks-bar' };
   addEventListener('keydown', e => {
     if (!(mac ? e.metaKey : e.ctrlKey) || e.altKey || (mac && e.ctrlKey)) return;
     const k = (e.shiftKey ? shifted : plain)[e.key.toLowerCase()];
@@ -76,6 +76,7 @@ mod tests {
         let url = |s: &str| Url::parse(s).unwrap();
         assert_eq!(shortcut(&url("https://bridgedeck.invalid/key?k=search")), Some(("search".into(), String::new())));
         assert_eq!(shortcut(&url("https://bridgedeck.invalid/key?k=ask&t=chain%20rule")), Some(("ask".into(), "chain rule".into())));
+        assert_eq!(shortcut(&url("https://bridgedeck.invalid/key?k=bookmarks-bar")), Some(("bookmarks-bar".into(), String::new())));
         assert_eq!(shortcut(&url("https://bridgedeck.invalid/key?k=rm-rf")), None);
         assert_eq!(shortcut(&url("https://bridgedeck.invalid/chatgpt-save?k=search")), None);
         assert_eq!(shortcut(&url("https://example.org/key?k=search")), None);
