@@ -24,12 +24,18 @@ pub const SUPPORTED: &[&str] = &[
     "nowebrtc", "nobab", "nofab", "popads-dummy",
 ];
 
-/// Window-opening guard (all frames: ad frames open most pop-ups).
+/// Window-opening guard (all frames: ad frames open most pop-ups). A window the page opens while
+/// the person is clicking or pressing a key (the browser's "user activation", as Chrome's and
+/// Safari's own blockers judge it: "Sign in with Google", "Pay", "Share") opens as asked; one opened
+/// with no click behind it is sent through `bridgedeck.invalid/popup?u=…` for BridgeDeck to decide.
 pub const POPUP_GUARD: &str = r#"(function(){
 if(window.__bdPopups)return;window.__bdPopups=1;
 var lastLink=null,lastAt=0,open=window.open;
 addEventListener('click',function(e){if(!e.isTrusted)return;lastAt=Date.now();var a=e.target&&e.target.closest&&e.target.closest('a[href]');lastLink=a?a.href:null},true);
+addEventListener('keydown',function(e){if(e.isTrusted&&(e.key==='Enter'||e.key===' '))lastAt=Date.now()},true);
+function asked(){var u=navigator.userActivation;return u?u.isActive:Date.now()-lastAt<1000}
 function wrap(url){try{var u=new URL(String(url),location.href);if(!/^https?:$/.test(u.protocol))return url;
+if(asked())return url;
 if(lastLink&&lastLink===u.href&&Date.now()-lastAt<2000)return url;
 return 'https://bridgedeck.invalid/popup?u='+encodeURIComponent(u.href)}catch(e){return url}}
 window.open=function(url){var a=Array.prototype.slice.call(arguments);if(url)a[0]=wrap(url);return open.apply(this,a)};
@@ -288,6 +294,7 @@ mod tests {
         rules.add_list(LIST);
         let script = script(Some(&rules), &["ok.org".into()], true, Part::Both);
         assert!(script.starts_with(POPUP_GUARD));
+        assert!(POPUP_GUARD.contains("navigator.userActivation") && POPUP_GUARD.contains("if(asked())return url"), "a window opened during a click isn't held back");
         assert!(script.contains("\\ncom.youtube\\ts[0]\\n"), "scriptlet calls by site, reversed");
         assert!(script.contains("\\n*.example\\ts[1]\\n"), "entities");
         assert!(script.contains("[[\\\"set-constant\\\",\\\"ytInitialPlayerResponse.adPlacements\\\",\\\"undefined\\\"]"), "calls as JSON text");
