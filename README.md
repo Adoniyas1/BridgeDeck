@@ -76,7 +76,7 @@ Health of each computer, today's agenda, and morning and evening briefs.
 
 | Page | What it does |
 | --- | --- |
-| **Browser** | Websites, each in a tab of its own with its address bar, in native webviews, with an ad blocker. Saved passwords: offered after a sign-in, filled in on their site, kept encrypted on this computer (Settings → Web pages). Cookies and sign-ins stay on the device. Chrome extensions work on Windows. Pages can be sent from the other computer. |
+| **Browser** | Websites, each in a tab of its own with its address bar, in native webviews, with an ad blocker. Like Chrome: a bookmark star and bookmarks bar (⌘D, ⌘⇧B), find in page (⌘F), zoom kept per site (⌘+ ⌘− ⌘0), History (⌘Y; Ctrl+H on Windows) and Downloads pages, a ⋮ menu with print, and ⌘/Ctrl- or middle-click to open a link in a new tab. Saved passwords: offered after a sign-in, filled in on their site, kept encrypted on this computer (Settings → Web pages). Cookies and sign-ins stay on the device. Chrome extensions work on Windows. Pages can be sent from the other computer. |
 | **TV** | Free and paid streaming sites in the window, with "continue watching". Paid services need your own login. |
 | **Spotify** | Spotify's web player, or control of the Spotify desktop app. On Windows, app mode is the default because the webview can't play Spotify's protected music. |
 | **Manga** | Comics, manga and webtoons from `BridgeDeck Shared/Manga` (`.cbz`, `.zip` or image folders), with progress shared between computers and details from AniList. |
