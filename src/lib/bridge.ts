@@ -572,10 +572,25 @@ export const browserHide = (tab: string) => native<void>('browser_hide', { tab }
 /** Pauses the videos and sounds in a browser or TV page. */
 export const browserPause = (tab: string) => native<void>('browser_pause', { tab })
 export const browserClose = (tab: string) => native<void>('browser_close', { tab })
+/** Find in page: `step` "new" when what's typed changed. `current` counts from 1 (0: no match). */
+export const browserFind = (tab: string, query: string, step: 'new' | 'next' | 'prev' | 'clear') => native<{ count: number; current: number }>('browser_find', { tab, query, step })
+export const browserZoom = (tab: string, factor: number) => native<void>('browser_zoom', { tab, factor })
+export const browserPrint = (tab: string) => native<void>('browser_print', { tab })
 export const browserGo = (tab: string, action: 'back' | 'forward' | 'reload' | 'stop') => native<void>('browser_go', { tab, action })
 export type PagesStatus = { open: number; hidden: number; asleep: number; memoryTotal: number; memoryAvailable: number }
 /** Hidden web pages sleep after `minutes` (0: never), except `keep` (Browser-tab ids, or "chatgpt"). */
 export const browserSleepSettings = (minutes: number, keep: string[]) => native<void>('browser_sleep_settings', { minutes, keep })
+/** Saved passwords for web pages (src-tauri/src/passwords.rs): the window never gets one unless asked to show it. */
+export type SavedLogin = { origin: string; username: string; saved: number; used: number }
+export type PasswordOffer = { id: number; label: string; origin: string; username: string; update: boolean }
+export const passwordsSettings = (offer: boolean, fill: boolean) => native<void>('passwords_settings', { offer, fill })
+export const passwordAnswer = (id: number, answer: 'save' | 'never' | 'later') => native<void>('password_answer', { id, answer })
+export const passwordsList = () => native<{ logins: SavedLogin[]; never: string[] }>('passwords_list')
+export const passwordReveal = (origin: string, username: string) => native<string>('password_reveal', { origin, username })
+export const passwordDelete = (origin: string, username: string) => native<void>('password_delete', { origin, username })
+export const passwordUnblock = (origin: string) => native<void>('password_unblock', { origin })
+export const passwordsForPage = (tab: string) => native<string[]>('passwords_for_page', { tab })
+export const passwordFill = (tab: string, username: string) => native<void>('password_fill', { tab, username })
 export const browserPagesStatus = () => native<PagesStatus>('browser_pages_status')
 export const browserSleepNow = () => native<number>('browser_sleep_now')
 export const browserFillCode = (code: string) => native<number>('browser_fill_code', { code })

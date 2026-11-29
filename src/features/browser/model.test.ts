@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Note, NoteBlock } from '../../lib/bridge'
-import { addHistory, HISTORY_MAX, pageName, searchHistory, sentLine, sentPages, siteOf } from './model'
+import { addHistory, HISTORY_MAX, pageName, searchHistory, sentLine, sentPages, siteOf, zoomStep } from './model'
 
 const block = (id: string, text: string, by: string, extra: Partial<NoteBlock> = {}): NoteBlock => ({ id, kind: 'todo', text, checked: false, due: null, pos: id, updated: Number(id.replace(/\D/g, '')) || 1, by, deleted: false, ...extra })
 const note = (blocks: NoteBlock[], extra: Partial<Note> = {}): Note => ({ id: 'n', title: 'Sent pages', folder: 'Browser', pinned: false, kind: 'list', created: 0, titleUpdated: 0, metaUpdated: 0, deleted: false, blocks, seq: 1, ...extra })
@@ -40,5 +40,16 @@ describe('browser model', () => {
     expect(sent.map(p => p.title)).toEqual(['Newer', 'A  great  page'])
     expect(sent[1].url).toBe('https://x.org/a%20b%29')
     expect(sentPages(notes, '')).toEqual([])
+  })
+})
+
+describe('zoom', () => {
+  it('steps through the levels browsers use', () => {
+    expect(zoomStep(1, 1)).toBe(1.1)
+    expect(zoomStep(1, -1)).toBe(0.9)
+    expect(zoomStep(1.2, 1)).toBe(1.25)
+    expect(zoomStep(1.2, -1)).toBe(1.1)
+    expect(zoomStep(5, 1)).toBe(5)
+    expect(zoomStep(0.25, -1)).toBe(0.25)
   })
 })

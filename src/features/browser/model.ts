@@ -7,7 +7,7 @@ export type Page = { url: string; title: string; at: number }
 /** The note that carries pages sent between computers (a checklist; ticked once opened). */
 export const SENT_FOLDER = 'Browser'
 export const SENT_TITLE = 'Sent pages'
-export const HISTORY_MAX = 300
+export const HISTORY_MAX = 1000
 
 /** The site of a page ("en.wikipedia.org", "www." dropped), as kept in the ad blocker's allowed list. */
 export function siteOf(url: string) {
@@ -17,6 +17,15 @@ export function siteOf(url: string) {
 /** What a tab or bookmark is called: its title, else its site. */
 export function pageName(page: { url: string; title: string }) {
   return page.title.trim() || siteOf(page.url) || page.url
+}
+
+/** The zoom levels a web page steps through, as in Chrome. */
+export const ZOOM_LEVELS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5]
+
+/** The next zoom level in, or out, from `now` (which may be between levels). */
+export function zoomStep(now: number, direction: 1 | -1): number {
+  if (direction > 0) return ZOOM_LEVELS.find(level => level > now + 0.001) ?? ZOOM_LEVELS[ZOOM_LEVELS.length - 1]
+  return [...ZOOM_LEVELS].reverse().find(level => level < now - 0.001) ?? ZOOM_LEVELS[0]
 }
 
 /** History with `page` added at the top (one entry per address, newest first, capped). */

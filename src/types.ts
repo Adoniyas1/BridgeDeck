@@ -73,10 +73,17 @@ export type AppConfig = {
     popups: boolean
     popupSites: string[]
     bookmarks: Array<{ name: string; url: string }>
+    /** The bookmarks bar under a web page's address bar (⌘⇧B / Ctrl+Shift+B). */
+    bookmarksBar: boolean
+    /** Zoom by site ("en.wikipedia.org": 1.25), for those not at 100%. */
+    zoom: Record<string, number>
     /** Minutes a hidden web page stays open before it's put to sleep (0: never). */
     sleepMinutes: number
     /** The person chose sleepMinutes (else it follows the computer's default). */
     sleepChosen?: boolean
+    /** Offer to save passwords after a sign-in, and fill saved ones in (src-tauri/src/passwords.rs). */
+    savePasswords: boolean
+    fillPasswords: boolean
   }
   /** The first-run checklist on Home: closed for good, and whether notifications were looked at. */
   setup: { dismissed: boolean; notificationsReviewed: boolean }

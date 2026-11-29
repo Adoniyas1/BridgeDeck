@@ -2309,3 +2309,66 @@ ol.bb-steps li:hover,ol.bb-steps li.on{background:var(--surface-2);color:var(--t
 .start-list strong{font-size:13px;color:var(--text)}
 .home-today{max-width:none;margin:8px 0 14px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
 @media(max-width:700px){.tab{flex-basis:150px}.tab-actions .icon-button:not(.active){display:none}.newtab{padding:20px 12px}.start-search{height:48px}.launcher-grid{grid-template-columns:repeat(3,1fr)}}
+.password-bar svg:first-child{color:var(--accent)}
+.password-key{position:relative}
+.password-key__menu{position:absolute;top:calc(100% + 4px);right:0;z-index:30;min-width:200px;padding:4px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);box-shadow:var(--shadow-pop)}
+.password-key__menu button{display:block;width:100%;padding:7px 10px;border:0;border-radius:7px;background:none;color:var(--text);text-align:left;font-size:12.5px}
+.password-key__menu button:hover{background:var(--surface-3)}
+.passwords-search{display:flex;align-items:center;gap:8px;margin:12px 0 6px;padding:0 10px;height:32px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);color:var(--faint)}
+.passwords-search input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:12.5px}
+.passwords-list{display:flex;flex-direction:column;gap:2px;margin-top:10px;max-height:360px;overflow:auto}
+.passwords-row{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px}
+.passwords-row:hover{background:var(--surface-2)}
+.passwords-secret{min-width:90px;font-size:12px;color:var(--muted);user-select:all}
+.passwords-never-title{display:block;margin:14px 0 6px;font-size:12px}
+.passwords-never{display:flex;flex-wrap:wrap;gap:6px}
+/* The bookmarks bar under a web page's address bar */
+.bookmarks-bar{display:flex;align-items:center;gap:2px;margin-top:-4px;overflow-x:auto;scrollbar-width:none;min-height:28px}
+.bookmarks-bar::-webkit-scrollbar{display:none}
+.bookmark{display:inline-flex;align-items:center;gap:6px;flex:none;max-width:180px;height:26px;padding:0 9px;border:0;border-radius:999px;background:none;color:var(--text);font-size:12px}
+.bookmark:hover{background:var(--surface-2)}
+.bookmark span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-mark{display:inline-grid;place-items:center;flex:none;border-radius:4px;color:#fff;font-weight:700;line-height:1}
+body.web-full .bookmarks-bar{display:none}
+/* Find in page */
+.find-bar{display:flex;align-items:center;gap:4px;align-self:flex-end;width:min(420px,100%);margin-top:-4px;padding:3px 4px 3px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface-2)}
+.find-bar input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:13px;outline:0;padding:4px 0}
+.find-count{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding:0 4px}
+.find-count.none{color:var(--danger,#e5484d)}
+body.web-full .find-bar{display:none}
+.zoom-pill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 9px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface-2);color:var(--text);font-size:12px;font-variant-numeric:tabular-nums}
+.zoom-pill:hover{border-color:var(--accent)}
+/* History and Downloads pages */
+.list-page{max-width:860px;margin:0 auto;padding:8px 4px 40px}
+.list-page__head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.list-page__head h1{display:flex;align-items:center;gap:8px;margin:0 auto 0 0;font-size:22px}
+.list-page__head .ghost{display:inline-flex;align-items:center;gap:6px}
+.list-page__search{display:flex;align-items:center;gap:8px;flex:0 1 340px;padding:0 6px 0 12px;height:34px;border:1px solid var(--line-strong);border-radius:999px;background:var(--bg);color:var(--muted)}
+.list-page__search:focus-within{border-color:var(--accent)}
+.list-page__search input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:13px;outline:0}
+.list-page__empty{color:var(--muted);text-align:center;padding:48px 0}
+.list-page__group{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:6px;margin-bottom:14px}
+.list-page__group h2{margin:6px 10px 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.list-row{display:flex;align-items:center;gap:8px;padding:2px 4px;border-radius:8px}
+.list-row:hover{background:var(--surface-2)}
+.list-row__time{flex:none;width:64px;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:6px}
+.list-row__icon{flex:none;color:var(--muted);margin:0 4px}
+.list-row__main{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:7px 4px;border:0;background:none;color:var(--text);text-align:left;font:inherit;font-size:13px}
+.list-row__main strong{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.list-row__main small{flex:none;color:var(--muted);white-space:nowrap}
+.list-row__main.static{flex-direction:column;align-items:flex-start;gap:2px}
+.list-row__main.static strong{max-width:100%}
+.list-row__main small a{color:inherit}
+.list-row.download.failed small{color:var(--danger,#e5484d)}
+.list-row__remove{opacity:0}
+.list-row:hover .list-row__remove,.list-row__remove:focus-visible{opacity:1}
+/* A web page's ⋮ menu */
+.page-menu{position:relative}
+.page-menu__list{position:absolute;top:calc(100% + 6px);right:0;width:270px}
+.page-menu__list kbd{margin-left:auto;font:inherit;font-size:11px;color:var(--muted)}
+.page-menu__zoom{display:flex;align-items:center;gap:4px;height:34px;padding:0 6px 0 34px;font-size:12.5px}
+.page-menu__zoom span{margin-right:auto}
+.page-menu__level{min-width:52px;height:26px;border:1px solid var(--line-strong);border-radius:999px;background:var(--bg);color:var(--text);font-size:12px;font-variant-numeric:tabular-nums}
+.browser-bar .cal-icon.downloading{color:var(--accent);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.tab-context button.menu-item:disabled{opacity:.45}
