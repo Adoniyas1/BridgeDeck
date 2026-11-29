@@ -260,7 +260,8 @@ pub fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y:
         // Files dropped here go to the page (e.g. attaching a file in ChatGPT), not to BridgeDeck's
         // own drop handler, which queues files for sending to the other computer.
         .disable_drag_drop_handler()
-        .initialization_script(crate::webkeys::SCRIPT);
+        .initialization_script(crate::webkeys::SCRIPT)
+        .initialization_script(LINK_SCRIPT);
     // The blocker's scripts: the pop-up guard and the page script (scriptlets; element hiding on
     // Windows, where WebKit's content blocker doesn't do it).
     if let Some(guard) = crate::adblock::popup_guard() {
@@ -439,6 +440,27 @@ const MAIL_SCRIPT: &str = r#"(() => {
     const want = n ? '(' + n + ') ' + base() : base();
     if (document.title !== want) document.title = want;
   }, 4000);
+})();"#;
+
+/// ⌘-click (Ctrl+click on Windows) and middle-click on a link open it in a new tab, as in Chrome.
+/// WebView2 does this itself, but macOS's web view just follows the link; done here, it works the
+/// same on both. The page's own handlers go first (a page that handles the click keeps it), and the
+/// new tab is opened like any link that opens a window, through the pop-up guard.
+pub const LINK_SCRIPT: &str = r#"(() => {
+  if (window.__bridgedeckLinks) return;
+  window.__bridgedeckLinks = true;
+  const mac = /Mac/.test(navigator.platform);
+  const open = e => {
+    if (e.defaultPrevented) return;
+    const wanted = e.type === 'auxclick' ? e.button === 1 : e.button === 0 && (mac ? e.metaKey : e.ctrlKey) && !e.altKey;
+    if (!wanted) return;
+    const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+    if (!a || a.hasAttribute('download') || typeof a.href !== 'string' || !/^https?:/i.test(a.href)) return;
+    e.preventDefault();
+    window.open(a.href, '_blank', 'noopener');
+  };
+  addEventListener('click', open);
+  addEventListener('auxclick', open);
 })();"#;
 
 /// The browser pages on screen now (shown and not hidden since).
