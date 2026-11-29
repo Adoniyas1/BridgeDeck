@@ -2309,3 +2309,16 @@ ol.bb-steps li:hover,ol.bb-steps li.on{background:var(--surface-2);color:var(--t
 .start-list strong{font-size:13px;color:var(--text)}
 .home-today{max-width:none;margin:8px 0 14px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
 @media(max-width:700px){.tab{flex-basis:150px}.tab-actions .icon-button:not(.active){display:none}.newtab{padding:20px 12px}.start-search{height:48px}.launcher-grid{grid-template-columns:repeat(3,1fr)}}
+.password-bar svg:first-child{color:var(--accent)}
+.password-key{position:relative}
+.password-key__menu{position:absolute;top:calc(100% + 4px);right:0;z-index:30;min-width:200px;padding:4px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);box-shadow:var(--shadow-pop)}
+.password-key__menu button{display:block;width:100%;padding:7px 10px;border:0;border-radius:7px;background:none;color:var(--text);text-align:left;font-size:12.5px}
+.password-key__menu button:hover{background:var(--surface-3)}
+.passwords-search{display:flex;align-items:center;gap:8px;margin:12px 0 6px;padding:0 10px;height:32px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);color:var(--faint)}
+.passwords-search input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:12.5px}
+.passwords-list{display:flex;flex-direction:column;gap:2px;margin-top:10px;max-height:360px;overflow:auto}
+.passwords-row{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px}
+.passwords-row:hover{background:var(--surface-2)}
+.passwords-secret{min-width:90px;font-size:12px;color:var(--muted);user-select:all}
+.passwords-never-title{display:block;margin:14px 0 6px;font-size:12px}
+.passwords-never{display:flex;flex-wrap:wrap;gap:6px}

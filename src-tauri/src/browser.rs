@@ -273,6 +273,8 @@ pub fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y:
     if !script.is_empty() {
         builder = if cfg!(windows) { builder.initialization_script_for_all_frames(script) } else { builder.initialization_script(script) };
     }
+    // Sign-ins are noticed so their passwords can be offered for saving (passwords.rs).
+    builder = builder.initialization_script(crate::passwords::PAGE_SCRIPT);
     // The Mail tab's pages say how many unread messages the inbox has in their title.
     if tab.starts_with("mail") {
         builder = builder.initialization_script(MAIL_SCRIPT);
@@ -281,6 +283,9 @@ pub fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y:
         .on_navigation(move |url| {
             let page = || nav_app.get_webview(&nav_label).and_then(|v| v.url().ok());
             if crate::webkeys::handle(&nav_app, &nav_tab, page, url) {
+                return false;
+            }
+            if crate::passwords::handle(&nav_app, &nav_label, || nav_app.get_webview(&nav_label).and_then(|v| v.url().ok()), url) {
                 return false;
             }
             if exam_blocked(url) {
@@ -306,6 +311,9 @@ pub fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y:
         .on_download(move |_, event| on_download(&down_app, &down_tab, event))
         .on_page_load(move |view, payload| {
             let loading = matches!(payload.event(), PageLoadEvent::Started);
+            if matches!(payload.event(), PageLoadEvent::Finished) {
+                crate::passwords::page_loaded(&view, payload.url());
+            }
             // Windows: "started" is WebView2's ContentLoading, the new document before its content;
             // a script run now reaches the page itself, not its frames.
             #[cfg(windows)]

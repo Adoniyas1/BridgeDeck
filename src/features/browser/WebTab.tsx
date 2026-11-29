@@ -8,6 +8,7 @@ import { retitleTab, tabsStore, type DynamicTab } from '../../core/tabs'
 import { pageName } from './model'
 import { usePagePlacement } from './placement'
 import PopupBar from './PopupBar'
+import { PasswordKey } from './PasswordBar'
 import { blockerChangedStore, remember } from './state'
 import { AdShield } from './WebSettings'
 
@@ -72,6 +73,7 @@ export default function WebTab({ tab, active: onScreen }: { tab: DynamicTab; act
       <button type="button" className="cal-icon" title={loading ? 'Stop' : 'Reload'} onClick={() => void browserGo(page, loading ? 'stop' : 'reload')}>{loading ? <X size={15} /> : <RotateCw size={15} />}</button>
       <AdShield url={url} />
       <input ref={address} value={typed} onChange={e => setTyped(e.target.value)} onFocus={e => e.target.select()} placeholder="Search, or type a web address" spellCheck={false} />
+      <PasswordKey tab={page} ready={loading ? '' : url} />
       <button type="button" className="cal-icon" disabled={!/^https?:/.test(url)} title="Open this page in your own browser" onClick={() => void openExternal(url).catch(e => setError(String(e)))}><ExternalLink size={15} /></button>
     </form>
     {error && <p className="cal-error">{error}</p>}

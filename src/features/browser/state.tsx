@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { listen } from '@tauri-apps/api/event'
-import { browserSleepSettings, isTauri, notesCreate, notesSave, type Note } from '../../lib/bridge'
+import { browserSleepSettings, isTauri, notesCreate, notesSave, passwordsSettings, type Note } from '../../lib/bridge'
 import { configStore } from '../../core/config'
 import { mailPage } from '../mail/model'
 import { bridgeLinkStore } from '../../core/bridgelink'
@@ -11,6 +11,7 @@ import { between, newId, visible } from '../notes/model'
 import { notesStore, refreshNotes } from '../notes/state'
 import { addHistory, pageName, SENT_FOLDER, SENT_TITLE, sentLine, sentNote, sentPages, type Page } from './model'
 import { AdblockBackground } from './WebSettings'
+import { PasswordOffers } from './PasswordBar'
 
 const HISTORY_KEY = 'bridgedeck.browser.history'
 
@@ -120,6 +121,10 @@ export function BrowserBackground() {
     void browserSleepSettings(minutes, keep).catch(() => undefined)
   }, [minutes, mail.background, mail.accounts])
 
+  // Saving and filling in passwords (Settings → Web pages), for the pages' native side.
+  const { savePasswords, fillPasswords } = config.browsing
+  useEffect(() => { if (isTauri()) void passwordsSettings(savePasswords, fillPasswords).catch(() => undefined) }, [savePasswords, fillPasswords])
+
   const sent = useSentPages()
   useEffect(() => {
     for (const page of sent) {
@@ -129,5 +134,5 @@ export function BrowserBackground() {
     }
   }, [sent])
 
-  return <AdblockBackground />
+  return <><AdblockBackground /><PasswordOffers /></>
 }
