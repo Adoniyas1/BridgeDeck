@@ -11,6 +11,7 @@ import { usePagePlacement } from './placement'
 import PopupBar from './PopupBar'
 import { PasswordKey } from './PasswordBar'
 import { BookmarksBar } from './Bookmarks'
+import { FindBar } from './FindBar'
 import { blockerChangedStore, remember, toggleBookmark } from './state'
 import { AdShield } from './WebSettings'
 
@@ -32,6 +33,8 @@ export default function WebTab({ tab, active: onScreen }: { tab: DynamicTab; act
   const bookmarks = useConfig().browsing.bookmarks
   const isWeb = /^https?:/.test(url)
   const marked = isWeb && bookmarks.some(b => b.url === url)
+  /** Find in page: when it was last asked for (0: closed). */
+  const [finding, setFinding] = useState(0)
 
   // A page that isn't there any more (it was closed) opens again at its address.
   const [checked, setChecked] = useState(!isTauri())
@@ -58,11 +61,12 @@ export default function WebTab({ tab, active: onScreen }: { tab: DynamicTab; act
 
   // Closing this tab closes its page.
   useEffect(() => () => { if (page && isTauri()) void browserClose(page).catch(() => undefined) }, [page])
-  // ⌘L: the address bar; ⌘D: bookmark the page (when this is the tab showing).
+  // ⌘L: the address bar; ⌘D: bookmark the page; ⌘F: find in it (when this is the tab showing).
   useEffect(() => {
     if (!command || tabsStore.get().active !== tab.id) return
     if (command.name === 'address') { address.current?.focus(); address.current?.select() }
     if (command.name === 'bookmark') toggleBookmark({ url, title })
+    if (command.name === 'find') setFinding(Date.now())
   }, [command])
 
   function navigate(where: string) {
@@ -85,6 +89,7 @@ export default function WebTab({ tab, active: onScreen }: { tab: DynamicTab; act
       <button type="button" className="cal-icon" disabled={!/^https?:/.test(url)} title="Open this page in your own browser" onClick={() => void openExternal(url).catch(e => setError(String(e)))}><ExternalLink size={15} /></button>
     </form>
     <BookmarksBar onOpen={navigate} />
+    {finding > 0 && <FindBar page={page} ask={finding} loaded={loading ? '' : url} onClose={() => setFinding(0)} />}
     {error && <p className="cal-error">{error}</p>}
     <PopupBar tab={page} />
     <div ref={area} className="browser-area" />

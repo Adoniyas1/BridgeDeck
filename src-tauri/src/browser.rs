@@ -22,7 +22,7 @@ const MAIN: &str = "main";
 #[cfg(target_os = "macos")]
 const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
 
-fn label(tab: &str) -> Result<String, String> {
+pub(crate) fn label(tab: &str) -> Result<String, String> {
     let ok = !tab.is_empty() && tab.len() <= 40 && tab.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
     if ok { Ok(format!("browser-{tab}")) } else { Err("Invalid browser tab".into()) }
 }
