@@ -574,6 +574,7 @@ export const browserPause = (tab: string) => native<void>('browser_pause', { tab
 export const browserClose = (tab: string) => native<void>('browser_close', { tab })
 /** Find in page: `step` "new" when what's typed changed. `current` counts from 1 (0: no match). */
 export const browserFind = (tab: string, query: string, step: 'new' | 'next' | 'prev' | 'clear') => native<{ count: number; current: number }>('browser_find', { tab, query, step })
+export const browserZoom = (tab: string, factor: number) => native<void>('browser_zoom', { tab, factor })
 export const browserGo = (tab: string, action: 'back' | 'forward' | 'reload' | 'stop') => native<void>('browser_go', { tab, action })
 export type PagesStatus = { open: number; hidden: number; asleep: number; memoryTotal: number; memoryAvailable: number }
 /** Hidden web pages sleep after `minutes` (0: never), except `keep` (Browser-tab ids, or "chatgpt"). */

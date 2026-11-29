@@ -388,6 +388,16 @@ pub fn browser_go(app: AppHandle, tab: String, action: String) -> Result<(), Str
     .map_err(|e| e.to_string())
 }
 
+/// Zooms a browser tab's page (1: 100%); BridgeDeck keeps each site's zoom and sets it as pages load.
+#[tauri::command]
+pub fn browser_zoom(app: AppHandle, tab: String, factor: f64) -> Result<(), String> {
+    if !factor.is_finite() {
+        return Err("Not a zoom level".into());
+    }
+    let view = app.get_webview(&label(&tab)?).ok_or("That page isn't open")?;
+    view.set_zoom(factor.clamp(0.25, 5.0)).map_err(|e| e.to_string())
+}
+
 /// Closes a browser tab's page.
 #[tauri::command]
 pub fn browser_close(app: AppHandle, tab: String) -> Result<(), String> {

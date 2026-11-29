@@ -10,7 +10,7 @@ use tauri::{AppHandle, Emitter, Manager, Url};
 
 const HOST: &str = "bridgedeck.invalid";
 /// The shortcuts a page can ask for (the window's own list is in src/core/shortcuts.ts).
-const KEYS: &[&str] = &["search", "chatgpt", "ask", "shortcuts", "new-tab", "close-tab", "reopen-tab", "address", "code", "jarvis", "bookmark", "bookmarks-bar", "find"];
+const KEYS: &[&str] = &["search", "chatgpt", "ask", "shortcuts", "new-tab", "close-tab", "reopen-tab", "address", "code", "jarvis", "bookmark", "bookmarks-bar", "find", "zoom-in", "zoom-out", "zoom-reset"];
 const MAX_TEXT: usize = 3000;
 
 /// Runs in every page (main frame) before its own scripts.
@@ -18,8 +18,8 @@ pub const SCRIPT: &str = r#"(() => {
   if (window.__bridgedeckKeys) return;
   window.__bridgedeckKeys = true;
   const mac = /Mac/.test(navigator.platform);
-  const plain = { k: 'search', j: 'chatgpt', '/': 'shortcuts', t: 'new-tab', w: 'close-tab', l: 'address', d: 'bookmark', f: 'find' };
-  const shifted = { a: 'ask', o: 'code', j: 'jarvis', t: 'reopen-tab', b: 'bookmarks-bar' };
+  const plain = { k: 'search', j: 'chatgpt', '/': 'shortcuts', t: 'new-tab', w: 'close-tab', l: 'address', d: 'bookmark', f: 'find', '=': 'zoom-in', '+': 'zoom-in', '-': 'zoom-out', '0': 'zoom-reset' };
+  const shifted = { a: 'ask', o: 'code', j: 'jarvis', t: 'reopen-tab', b: 'bookmarks-bar', '+': 'zoom-in', '_': 'zoom-out' };
   addEventListener('keydown', e => {
     if (!(mac ? e.metaKey : e.ctrlKey) || e.altKey || (mac && e.ctrlKey)) return;
     const k = (e.shiftKey ? shifted : plain)[e.key.toLowerCase()];

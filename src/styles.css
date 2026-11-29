@@ -2336,3 +2336,5 @@ body.web-full .bookmarks-bar{display:none}
 .find-count{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding:0 4px}
 .find-count.none{color:var(--danger,#e5484d)}
 body.web-full .find-bar{display:none}
+.zoom-pill{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 9px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface-2);color:var(--text);font-size:12px;font-variant-numeric:tabular-nums}
+.zoom-pill:hover{border-color:var(--accent)}

@@ -47,6 +47,17 @@ export function toggleBookmark(page: { url: string; title: string }) {
 export const removeBookmark = (url: string) => setConfig(c => ({ ...c, browsing: { ...c.browsing, bookmarks: c.browsing.bookmarks.filter(b => b.url !== url) } }))
 export const toggleBookmarksBar = () => setConfig(c => ({ ...c, browsing: { ...c.browsing, bookmarksBar: !c.browsing.bookmarksBar } }))
 
+/** Sets a site's zoom (1: back to 100%, which isn't kept). */
+export function setSiteZoom(site: string, level: number) {
+  if (!site) return
+  setConfig(c => {
+    const zoom = { ...c.browsing.zoom }
+    if (Math.abs(level - 1) < 0.001) delete zoom[site]
+    else zoom[site] = level
+    return { ...c, browsing: { ...c.browsing, zoom } }
+  })
+}
+
 /** A file a web page downloaded (to the Downloads folder; src-tauri/src/browser.rs). */
 export type Download = { url: string; path: string; state: 'started' | 'done' | 'failed'; at: number }
 export const downloadsStore = createStore<Download[]>([])

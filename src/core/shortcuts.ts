@@ -6,8 +6,9 @@ import { setConfig } from './config'
 
 /** Shortcuts that work all over BridgeDeck, web pages included (src-tauri/src/webkeys.rs passes
  *  them on from a focused page). `key` is what's pressed with ⌘ on a Mac, Ctrl on Windows. */
-export type ShortcutName = 'search' | 'chatgpt' | 'ask' | 'shortcuts' | 'new-tab' | 'close-tab' | 'reopen-tab' | 'address' | 'code' | 'split' | 'jarvis' | 'bookmark' | 'bookmarks-bar' | 'find'
-export const SHORTCUTS: Array<{ keys: string; what: string; name?: ShortcutName; shift?: boolean; key?: string }> = [
+export type ShortcutName = 'search' | 'chatgpt' | 'ask' | 'shortcuts' | 'new-tab' | 'close-tab' | 'reopen-tab' | 'address' | 'code' | 'split' | 'jarvis' | 'bookmark' | 'bookmarks-bar' | 'find' | 'zoom-in' | 'zoom-out' | 'zoom-reset'
+/** `also`: other keys that do the same; `anyShift`: with or without Shift (+ is Shift = on most keyboards). */
+export const SHORTCUTS: Array<{ keys: string; what: string; name?: ShortcutName; shift?: boolean; key?: string; also?: string[]; anyShift?: boolean }> = [
   { keys: 'K', what: 'Search everything: tabs, notes, books, bookmarks, history', name: 'search', key: 'k' },
   { keys: 'J', what: 'Open or close the ChatGPT panel', name: 'chatgpt', key: 'j' },
   { keys: 'Shift A', what: 'Ask ChatGPT about the selected text (on any tab or web page)', name: 'ask', shift: true, key: 'a' },
@@ -21,6 +22,9 @@ export const SHORTCUTS: Array<{ keys: string; what: string; name?: ShortcutName;
   { keys: 'Shift T', what: 'Open the tab closed last again', name: 'reopen-tab', shift: true, key: 't' },
   { keys: 'L', what: 'The address bar (a web page), or a new tab’s search', name: 'address', key: 'l' },
   { keys: 'F', what: 'Find on the web page', name: 'find', key: 'f' },
+  { keys: '+', what: 'Zoom the web page in (each site keeps its zoom)', name: 'zoom-in', key: '=', also: ['+'], anyShift: true },
+  { keys: '−', what: 'Zoom the web page out', name: 'zoom-out', key: '-', also: ['_'], anyShift: true },
+  { keys: '0', what: 'The web page at 100%', name: 'zoom-reset', key: '0' },
   { keys: 'D', what: 'Bookmark the web page (again: take the bookmark away)', name: 'bookmark', key: 'd' },
   { keys: 'Shift B', what: 'Show or hide the bookmarks bar', name: 'bookmarks-bar', shift: true, key: 'b' },
 ]
@@ -40,7 +44,7 @@ export const overlayOpen = () => paletteStore.get() || shortcutsHelpStore.get() 
 
 /** A Browser command for the Browser tab or a web page's tab to carry out (it's on screen when one
  *  is sent). `adopt`: a page moved out into its own tab comes back as a Browser tab (`page` is its id). */
-export const browserCommandStore = createStore<{ name: 'new-tab' | 'close-tab' | 'address' | 'open' | 'adopt' | 'bookmark' | 'find'; url?: string; page?: string; title?: string; at: number } | null>(null)
+export const browserCommandStore = createStore<{ name: 'new-tab' | 'close-tab' | 'address' | 'open' | 'adopt' | 'bookmark' | 'find' | 'zoom-in' | 'zoom-out' | 'zoom-reset'; url?: string; page?: string; title?: string; at: number } | null>(null)
 
 /** Whether the tab showing is a web page. */
 const onWebPage = () => { const { active, dynamic } = tabsStore.get(); return dynamic.find(t => t.id === active)?.kind === 'web' }
@@ -67,7 +71,7 @@ export function useOverlayOpen() {
 export function shortcutFor(e: { key: string; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }, mac = onMac): ShortcutName | null {
   if (!(mac ? e.metaKey : e.ctrlKey) || e.altKey || (mac && e.ctrlKey)) return null
   const key = e.key.toLowerCase()
-  return SHORTCUTS.find(s => s.name && s.key === key && !!s.shift === e.shiftKey)?.name ?? null
+  return SHORTCUTS.find(s => s.name && (s.key === key || s.also?.includes(key)) && (s.anyShift || !!s.shift === e.shiftKey))?.name ?? null
 }
 
 /** A prompt asking ChatGPT about a passage someone selected. */
@@ -106,6 +110,9 @@ export function runShortcut(name: ShortcutName, from: { text?: string; url?: str
     }
     case 'bookmark':
     case 'find':
+    case 'zoom-in':
+    case 'zoom-out':
+    case 'zoom-reset':
       if (!onWebPage()) return false
       browserCommandStore.set({ name, at: Date.now() })
       return true

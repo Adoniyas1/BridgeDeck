@@ -75,6 +75,8 @@ export type AppConfig = {
     bookmarks: Array<{ name: string; url: string }>
     /** The bookmarks bar under a web page's address bar (⌘⇧B / Ctrl+Shift+B). */
     bookmarksBar: boolean
+    /** Zoom by site ("en.wikipedia.org": 1.25), for those not at 100%. */
+    zoom: Record<string, number>
     /** Minutes a hidden web page stays open before it's put to sleep (0: never). */
     sleepMinutes: number
     /** The person chose sleepMinutes (else it follows the computer's default). */
