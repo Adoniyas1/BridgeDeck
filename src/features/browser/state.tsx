@@ -6,7 +6,7 @@ import { mailPage } from '../mail/model'
 import { bridgeLinkStore } from '../../core/bridgelink'
 import { notify } from '../../core/notify'
 import { createStore, useStore } from '../../core/store'
-import { openWebTab } from '../../core/tabs'
+import { openTab, openWebTab } from '../../core/tabs'
 import { between, newId, visible } from '../notes/model'
 import { notesStore, refreshNotes } from '../notes/state'
 import { addHistory, pageName, SENT_FOLDER, SENT_TITLE, sentLine, sentNote, sentPages, type Page } from './model'
@@ -58,10 +58,36 @@ export function setSiteZoom(site: string, level: number) {
   })
 }
 
+/** Takes one page out of the history. */
+export function forgetPage(url: string) {
+  historyStore.set(list => list.filter(h => h.url !== url))
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyStore.get())) } catch { /* history is a convenience */ }
+}
+
 /** A file a web page downloaded (to the Downloads folder; src-tauri/src/browser.rs). */
 export type Download = { url: string; path: string; state: 'started' | 'done' | 'failed'; at: number }
-export const downloadsStore = createStore<Download[]>([])
+const DOWNLOADS_KEY = 'bridgedeck.browser.downloads'
+export const DOWNLOADS_MAX = 100
+
+function loadDownloads(): Download[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(DOWNLOADS_KEY) || '[]')
+    if (!Array.isArray(list)) return []
+    // One still going when BridgeDeck closed didn't finish.
+    return list.filter((d): d is Download => typeof d?.url === 'string' && typeof d?.path === 'string' && typeof d?.at === 'number' && ['started', 'done', 'failed'].includes(d?.state))
+      .map(d => d.state === 'started' ? { ...d, state: 'failed' as const } : d).slice(0, DOWNLOADS_MAX)
+  } catch { return [] }
+}
+
+/** Files web pages downloaded, newest first (kept on this computer only). */
+export const downloadsStore = createStore<Download[]>(loadDownloads())
+downloadsStore.subscribe(() => { try { localStorage.setItem(DOWNLOADS_KEY, JSON.stringify(downloadsStore.get())) } catch { /* the list is a convenience */ } })
 export const dismissDownload = (url: string) => downloadsStore.set(list => list.filter(d => d.url !== url))
+export const clearDownloads = () => downloadsStore.set(list => list.filter(d => d.state === 'started'))
+
+/** The History and Downloads pages, each a tab of its own (one of each). */
+export const openHistory = () => openTab({ id: 'browser-history', kind: 'history', title: 'History' })
+export const openDownloads = () => openTab({ id: 'browser-downloads', kind: 'downloads', title: 'Downloads' })
 
 export const fileName = (path: string) => path.split(/[\\/]/).pop() || path
 export const folderOf = (path: string) => path.replace(/[\\/][^\\/]*$/, '')
@@ -119,7 +145,10 @@ export function BrowserBackground() {
     if (!isTauri()) return
     const stop = listen<{ url: string; path: string | null; state: Download['state'] }>('browser-download', e => {
       const { url, path, state } = e.payload
-      downloadsStore.set(list => [{ url, path: path ?? '', state, at: Date.now() }, ...list.filter(d => d.url !== url)].slice(0, 8))
+      downloadsStore.set(list => {
+        const before = list.find(d => d.url === url)
+        return [{ url, path: path || before?.path || '', state, at: before && state !== 'started' ? before.at : Date.now() }, ...list.filter(d => d.url !== url)].slice(0, DOWNLOADS_MAX)
+      })
       if (state === 'done') notify('files', 'Download finished', path ? fileName(path) : url)
       if (state === 'failed') notify('files', 'Download failed', path ? fileName(path) : url)
     })

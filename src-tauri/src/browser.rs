@@ -398,6 +398,13 @@ pub fn browser_zoom(app: AppHandle, tab: String, factor: f64) -> Result<(), Stri
     view.set_zoom(factor.clamp(0.25, 5.0)).map_err(|e| e.to_string())
 }
 
+/// Prints a browser tab's page (the system's print window, which can also save a PDF).
+#[tauri::command]
+pub fn browser_print(app: AppHandle, tab: String) -> Result<(), String> {
+    let view = app.get_webview(&label(&tab)?).ok_or("That page isn't open")?;
+    view.print().map_err(|e| e.to_string())
+}
+
 /// Closes a browser tab's page.
 #[tauri::command]
 pub fn browser_close(app: AppHandle, tab: String) -> Result<(), String> {

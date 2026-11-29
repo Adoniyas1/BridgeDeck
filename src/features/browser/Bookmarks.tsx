@@ -46,7 +46,7 @@ function BookmarkMenu({ menu, onClose }: { menu: Menu; onClose: () => void }) {
   }, [])
   const run = (f: () => void) => () => { f(); onClose() }
   return <div ref={box} className="tab-context" role="menu" style={{ top: menu.y, left: Math.min(menu.x, window.innerWidth - 240) }}>
-    <button role="menuitem" onClick={run(() => openWebTab(menu.url))}><ExternalLink size={14} /><span>Open in new tab</span></button>
-    <button role="menuitem" onClick={run(() => removeBookmark(menu.url))}><Trash2 size={14} /><span>Remove bookmark</span></button>
+    <button className="menu-item" role="menuitem" onClick={run(() => openWebTab(menu.url))}><ExternalLink size={14} /><span>Open in new tab</span></button>
+    <button className="menu-item" role="menuitem" onClick={run(() => removeBookmark(menu.url))}><Trash2 size={14} /><span>Remove bookmark</span></button>
   </div>
 }

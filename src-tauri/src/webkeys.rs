@@ -10,7 +10,7 @@ use tauri::{AppHandle, Emitter, Manager, Url};
 
 const HOST: &str = "bridgedeck.invalid";
 /// The shortcuts a page can ask for (the window's own list is in src/core/shortcuts.ts).
-const KEYS: &[&str] = &["search", "chatgpt", "ask", "shortcuts", "new-tab", "close-tab", "reopen-tab", "address", "code", "jarvis", "bookmark", "bookmarks-bar", "find", "zoom-in", "zoom-out", "zoom-reset"];
+const KEYS: &[&str] = &["search", "chatgpt", "ask", "shortcuts", "new-tab", "close-tab", "reopen-tab", "address", "code", "jarvis", "bookmark", "bookmarks-bar", "find", "zoom-in", "zoom-out", "zoom-reset", "history"];
 const MAX_TEXT: usize = 3000;
 
 /// Runs in every page (main frame) before its own scripts.
@@ -19,6 +19,7 @@ pub const SCRIPT: &str = r#"(() => {
   window.__bridgedeckKeys = true;
   const mac = /Mac/.test(navigator.platform);
   const plain = { k: 'search', j: 'chatgpt', '/': 'shortcuts', t: 'new-tab', w: 'close-tab', l: 'address', d: 'bookmark', f: 'find', '=': 'zoom-in', '+': 'zoom-in', '-': 'zoom-out', '0': 'zoom-reset' };
+  plain[mac ? 'y' : 'h'] = 'history';
   const shifted = { a: 'ask', o: 'code', j: 'jarvis', t: 'reopen-tab', b: 'bookmarks-bar', '+': 'zoom-in', '_': 'zoom-out' };
   addEventListener('keydown', e => {
     if (!(mac ? e.metaKey : e.ctrlKey) || e.altKey || (mac && e.ctrlKey)) return;
@@ -57,7 +58,7 @@ pub fn handle(app: &AppHandle, source: &str, page: impl FnOnce() -> Option<Url>,
     if let Some((key, text)) = shortcut(url) {
         let page = page().filter(|p| matches!(p.scheme(), "http" | "https")).map(|p| p.to_string());
         // Shortcuts that type into BridgeDeck (search, the address bar) give its window the keyboard.
-        if matches!(key.as_str(), "search" | "shortcuts" | "address" | "new-tab" | "find") {
+        if matches!(key.as_str(), "search" | "shortcuts" | "address" | "new-tab" | "find" | "history") {
             if let Some(main) = app.get_webview("main") {
                 let _ = main.set_focus();
             }

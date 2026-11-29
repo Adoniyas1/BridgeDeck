@@ -742,6 +742,7 @@ pub fn run() {
             browser::browser_go,
             findpage::browser_find,
             browser::browser_zoom,
+            browser::browser_print,
             browser::browser_fill_code,
             browser::browser_sleep_settings,
             browser::browser_pages_status,

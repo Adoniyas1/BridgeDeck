@@ -1,12 +1,13 @@
 import { askChatGPT, toggleChatPanel } from './chatgpt'
 import { createStore, useStore } from './store'
-import { closeTab, newTab, openWebTab, reopenClosedTab, splitTab, tabsStore, unsplit } from './tabs'
+import { closeTab, newTab, openTab, openWebTab, reopenClosedTab, splitTab, tabsStore, unsplit } from './tabs'
 import { pinsStore } from './pins'
 import { setConfig } from './config'
 
 /** Shortcuts that work all over BridgeDeck, web pages included (src-tauri/src/webkeys.rs passes
  *  them on from a focused page). `key` is what's pressed with ⌘ on a Mac, Ctrl on Windows. */
-export type ShortcutName = 'search' | 'chatgpt' | 'ask' | 'shortcuts' | 'new-tab' | 'close-tab' | 'reopen-tab' | 'address' | 'code' | 'split' | 'jarvis' | 'bookmark' | 'bookmarks-bar' | 'find' | 'zoom-in' | 'zoom-out' | 'zoom-reset'
+export type ShortcutName = 'search' | 'chatgpt' | 'ask' | 'shortcuts' | 'new-tab' | 'close-tab' | 'reopen-tab' | 'address' | 'code' | 'split' | 'jarvis' | 'bookmark' | 'bookmarks-bar' | 'find' | 'zoom-in' | 'zoom-out' | 'zoom-reset' | 'history'
+const onMacKeys = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)
 /** `also`: other keys that do the same; `anyShift`: with or without Shift (+ is Shift = on most keyboards). */
 export const SHORTCUTS: Array<{ keys: string; what: string; name?: ShortcutName; shift?: boolean; key?: string; also?: string[]; anyShift?: boolean }> = [
   { keys: 'K', what: 'Search everything: tabs, notes, books, bookmarks, history', name: 'search', key: 'k' },
@@ -25,6 +26,7 @@ export const SHORTCUTS: Array<{ keys: string; what: string; name?: ShortcutName;
   { keys: '+', what: 'Zoom the web page in (each site keeps its zoom)', name: 'zoom-in', key: '=', also: ['+'], anyShift: true },
   { keys: '−', what: 'Zoom the web page out', name: 'zoom-out', key: '-', also: ['_'], anyShift: true },
   { keys: '0', what: 'The web page at 100%', name: 'zoom-reset', key: '0' },
+  { keys: onMacKeys ? 'Y' : 'H', what: 'History: the web pages you visited', name: 'history', key: onMacKeys ? 'y' : 'h' },
   { keys: 'D', what: 'Bookmark the web page (again: take the bookmark away)', name: 'bookmark', key: 'd' },
   { keys: 'Shift B', what: 'Show or hide the bookmarks bar', name: 'bookmarks-bar', shift: true, key: 'b' },
 ]
@@ -116,6 +118,7 @@ export function runShortcut(name: ShortcutName, from: { text?: string; url?: str
       if (!onWebPage()) return false
       browserCommandStore.set({ name, at: Date.now() })
       return true
+    case 'history': openTab({ id: 'browser-history', kind: 'history', title: 'History' }); return true
     case 'bookmarks-bar': setConfig(c => ({ ...c, browsing: { ...c.browsing, bookmarksBar: !c.browsing.bookmarksBar } })); return true
     case 'address': {
       const { active, dynamic } = tabsStore.get()

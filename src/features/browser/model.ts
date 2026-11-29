@@ -7,7 +7,7 @@ export type Page = { url: string; title: string; at: number }
 /** The note that carries pages sent between computers (a checklist; ticked once opened). */
 export const SENT_FOLDER = 'Browser'
 export const SENT_TITLE = 'Sent pages'
-export const HISTORY_MAX = 300
+export const HISTORY_MAX = 1000
 
 /** The site of a page ("en.wikipedia.org", "www." dropped), as kept in the ad blocker's allowed list. */
 export function siteOf(url: string) {
