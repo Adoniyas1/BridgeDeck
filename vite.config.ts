@@ -64,6 +64,9 @@ export default defineConfig({
       ignored: ['**/src-tauri/**', '**/vendor/**', '**/runtime/**', '**/.vendor-tmp/**', '**/release/**', '**/mimir/**'],
     },
   },
+  // Scan only BridgeDeck's own entry for dependencies: by default Vite crawls every .html in the
+  // repo, including mimir/src/renderer/index.html, whose packages live in mimir/node_modules.
+  optimizeDeps: { entries: ['index.html'] },
   // BridgeDeck's tests only; Mimir runs its own (npm test in mimir/).
   test: { include: ['src/**/*.test.{ts,tsx}', 'agent/**/*.test.mjs'] },
 })
