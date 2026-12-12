@@ -5,6 +5,7 @@ mod diagnostics;
 mod health;
 mod syncthing_bridge;
 mod secrets;
+mod passwords;
 mod transfer;
 mod tray;
 mod imessage;
@@ -14,6 +15,7 @@ mod mimir_host;
 mod remote;
 mod send_to;
 mod browser;
+mod findpage;
 mod placement;
 mod adblock;
 mod extensions;
@@ -610,6 +612,7 @@ pub fn run() {
             // What it's running on (nvidia-smi can take a moment, so not in the way of starting up).
             std::thread::spawn(|| activity::info("hardware", &hardware::summary(&hardware::read())));
             watchdog::start(app.handle());
+            passwords::init(app.handle());
             sync_sidecar::init(app.handle());
             transfer::init(app.handle());
             study::init(app.handle());
@@ -737,6 +740,9 @@ pub fn run() {
             extensions::extensions_get_ublock,
             browser::browser_hide,
             browser::browser_go,
+            findpage::browser_find,
+            browser::browser_zoom,
+            browser::browser_print,
             browser::browser_fill_code,
             browser::browser_sleep_settings,
             browser::browser_pages_status,
@@ -744,6 +750,14 @@ pub fn run() {
             browser::browser_close,
             browser::browser_has,
             browser::exam_sites,
+            passwords::passwords_settings,
+            passwords::password_answer,
+            passwords::passwords_list,
+            passwords::password_reveal,
+            passwords::password_delete,
+            passwords::password_unblock,
+            passwords::passwords_for_page,
+            passwords::password_fill,
             backups::backups_list,
             canvas::canvas_feed,
             canvas::canvas_api,

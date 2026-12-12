@@ -143,9 +143,10 @@ export function replaceIn(state: TabsState, from: string, to: string | DynamicTa
 // ---- Kept between runs, as a browser keeps its tabs ----
 
 const SAVE_KEY = 'bridgedeck.tabs'
-/** Dynamic tabs that open again after a restart (a web page, a book, a lecture, a new tab); others
+/** Dynamic tabs that open again after a restart (a web page, a book, a lecture, a new tab, History,
+ *  Downloads); others
  *  (a remote session, a transfer) belong to that run. */
-const RESTORED_KINDS = new Set(['web', 'study-book', 'study-lecture', 'newtab'])
+const RESTORED_KINDS = new Set(['web', 'study-book', 'study-lecture', 'newtab', 'history', 'downloads'])
 
 export type SavedTabs = { open: string[]; active: string; dynamic: DynamicTab[] }
 

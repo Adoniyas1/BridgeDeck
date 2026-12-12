@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AppWindow, Columns2, Globe, MessageCircleQuestion, Pin, PinOff, Plus, RefreshCw, RotateCcw, Search, Settings, X } from 'lucide-react'
+import { AppWindow, Clock, Columns2, Download, Globe, MessageCircleQuestion, Pin, PinOff, Plus, RefreshCw, RotateCcw, Search, Settings, X } from 'lucide-react'
 import { chatPanelStore, toggleChatPanel } from '../core/chatgpt'
 import { hydratedStore } from '../core/config'
 import { pinsStore, togglePin } from '../core/pins'
@@ -17,7 +17,8 @@ import { logActivity } from '../core/activity'
 import { SystemMeter } from './SystemMeter'
 import type { LucideIcon } from 'lucide-react'
 
-const kindIcon = (kind: string): LucideIcon => kind === 'web' ? Globe : kind === 'newtab' ? Search : features.find(feature => feature.tabKinds?.[kind])?.icon ?? AppWindow
+const KIND_ICONS: Record<string, LucideIcon> = { web: Globe, newtab: Search, history: Clock, downloads: Download }
+const kindIcon = (kind: string): LucideIcon => KIND_ICONS[kind] ?? features.find(feature => feature.tabKinds?.[kind])?.icon ?? AppWindow
 
 /** What a tab shows: its icon, title, and unread count. */
 function describe(id: string, dynamic: DynamicTab[]): { title: string; icon: LucideIcon; badge?: Store<number>; kind?: string } {

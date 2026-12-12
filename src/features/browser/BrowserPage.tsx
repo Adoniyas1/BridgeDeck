@@ -223,7 +223,7 @@ function Downloads() {
   const downloads = useStore(downloadsStore)
   if (!downloads.length) return null
   return <div className="browser-downloads">
-    {downloads.map(d => <div key={d.url} className={`browser-download ${d.state}`}>
+    {downloads.slice(0, 8).map(d => <div key={d.url} className={`browser-download ${d.state}`}>
       <DownloadIcon size={14} />
       <span className="grow" title={d.path || d.url}>{d.path ? fileName(d.path) : d.url}</span>
       <small>{d.state === 'started' ? 'Downloading…' : d.state === 'done' ? 'In Downloads' : 'Failed'}</small>

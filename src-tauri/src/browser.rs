@@ -22,7 +22,7 @@ const MAIN: &str = "main";
 #[cfg(target_os = "macos")]
 const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
 
-fn label(tab: &str) -> Result<String, String> {
+pub(crate) fn label(tab: &str) -> Result<String, String> {
     let ok = !tab.is_empty() && tab.len() <= 40 && tab.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
     if ok { Ok(format!("browser-{tab}")) } else { Err("Invalid browser tab".into()) }
 }
@@ -260,7 +260,8 @@ pub fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y:
         // Files dropped here go to the page (e.g. attaching a file in ChatGPT), not to BridgeDeck's
         // own drop handler, which queues files for sending to the other computer.
         .disable_drag_drop_handler()
-        .initialization_script(crate::webkeys::SCRIPT);
+        .initialization_script(crate::webkeys::SCRIPT)
+        .initialization_script(LINK_SCRIPT);
     // The blocker's scripts: the pop-up guard and the page script (scriptlets; element hiding on
     // Windows, where WebKit's content blocker doesn't do it).
     if let Some(guard) = crate::adblock::popup_guard() {
@@ -273,6 +274,8 @@ pub fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y:
     if !script.is_empty() {
         builder = if cfg!(windows) { builder.initialization_script_for_all_frames(script) } else { builder.initialization_script(script) };
     }
+    // Sign-ins are noticed so their passwords can be offered for saving (passwords.rs).
+    builder = builder.initialization_script(crate::passwords::PAGE_SCRIPT);
     // The Mail tab's pages say how many unread messages the inbox has in their title.
     if tab.starts_with("mail") {
         builder = builder.initialization_script(MAIL_SCRIPT);
@@ -281,6 +284,9 @@ pub fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y:
         .on_navigation(move |url| {
             let page = || nav_app.get_webview(&nav_label).and_then(|v| v.url().ok());
             if crate::webkeys::handle(&nav_app, &nav_tab, page, url) {
+                return false;
+            }
+            if crate::passwords::handle(&nav_app, &nav_label, || nav_app.get_webview(&nav_label).and_then(|v| v.url().ok()), url) {
                 return false;
             }
             if exam_blocked(url) {
@@ -306,6 +312,9 @@ pub fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y:
         .on_download(move |_, event| on_download(&down_app, &down_tab, event))
         .on_page_load(move |view, payload| {
             let loading = matches!(payload.event(), PageLoadEvent::Started);
+            if matches!(payload.event(), PageLoadEvent::Finished) {
+                crate::passwords::page_loaded(&view, payload.url());
+            }
             // Windows: "started" is WebView2's ContentLoading, the new document before its content;
             // a script run now reaches the page itself, not its frames.
             #[cfg(windows)]
@@ -380,6 +389,23 @@ pub fn browser_go(app: AppHandle, tab: String, action: String) -> Result<(), Str
     .map_err(|e| e.to_string())
 }
 
+/// Zooms a browser tab's page (1: 100%); BridgeDeck keeps each site's zoom and sets it as pages load.
+#[tauri::command]
+pub fn browser_zoom(app: AppHandle, tab: String, factor: f64) -> Result<(), String> {
+    if !factor.is_finite() {
+        return Err("Not a zoom level".into());
+    }
+    let view = app.get_webview(&label(&tab)?).ok_or("That page isn't open")?;
+    view.set_zoom(factor.clamp(0.25, 5.0)).map_err(|e| e.to_string())
+}
+
+/// Prints a browser tab's page (the system's print window, which can also save a PDF).
+#[tauri::command]
+pub fn browser_print(app: AppHandle, tab: String) -> Result<(), String> {
+    let view = app.get_webview(&label(&tab)?).ok_or("That page isn't open")?;
+    view.print().map_err(|e| e.to_string())
+}
+
 /// Closes a browser tab's page.
 #[tauri::command]
 pub fn browser_close(app: AppHandle, tab: String) -> Result<(), String> {
@@ -414,6 +440,27 @@ const MAIL_SCRIPT: &str = r#"(() => {
     const want = n ? '(' + n + ') ' + base() : base();
     if (document.title !== want) document.title = want;
   }, 4000);
+})();"#;
+
+/// ⌘-click (Ctrl+click on Windows) and middle-click on a link open it in a new tab, as in Chrome.
+/// WebView2 does this itself, but macOS's web view just follows the link; done here, it works the
+/// same on both. The page's own handlers go first (a page that handles the click keeps it), and the
+/// new tab is opened like any link that opens a window, through the pop-up guard.
+pub const LINK_SCRIPT: &str = r#"(() => {
+  if (window.__bridgedeckLinks) return;
+  window.__bridgedeckLinks = true;
+  const mac = /Mac/.test(navigator.platform);
+  const open = e => {
+    if (e.defaultPrevented) return;
+    const wanted = e.type === 'auxclick' ? e.button === 1 : e.button === 0 && (mac ? e.metaKey : e.ctrlKey) && !e.altKey;
+    if (!wanted) return;
+    const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+    if (!a || a.hasAttribute('download') || typeof a.href !== 'string' || !/^https?:/i.test(a.href)) return;
+    e.preventDefault();
+    window.open(a.href, '_blank', 'noopener');
+  };
+  addEventListener('click', open);
+  addEventListener('auxclick', open);
 })();"#;
 
 /// The browser pages on screen now (shown and not hidden since).

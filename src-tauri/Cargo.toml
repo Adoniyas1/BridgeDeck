@@ -39,6 +39,7 @@ rusqlite = { version = "0.32", features = ["bundled"] }
 ruzstd = "0.9.1"
 jpeg-encoder = "0.7"
 sha2 = "0.10"
+aes-gcm = "0.10"
 # BridgeLink v2: QUIC between paired devices with pinned self-signed certificates.
 quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring", "log"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging", "tls12"] }

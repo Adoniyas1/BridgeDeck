@@ -3,9 +3,15 @@ import { setConfig } from '../../core/config'
 import { useStore } from '../../core/store'
 import { siteOf } from './model'
 import { dismissPopups, openInNewTab, popupsStore } from './state'
+import PasswordBar from './PasswordBar'
 
-/** "Blocked a pop-up": under the Browser and TV bars, with "open it" and "always allow here". */
+/** The bars under a web page's toolbar: "Save password?" after a sign-in, and "Blocked a pop-up"
+ *  with "open it" and "always allow here". */
 export default function PopupBar({ tab }: { tab: string }) {
+  return <><PasswordBar tab={tab} /><BlockedPopups tab={tab} /></>
+}
+
+function BlockedPopups({ tab }: { tab: string }) {
   const popups = useStore(popupsStore).filter(p => p.tab === tab)
   if (!popups.length) return null
   const latest = popups[0]
