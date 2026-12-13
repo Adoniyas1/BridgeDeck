@@ -20,15 +20,39 @@ export async function loadBookBytes(course: string, file: string) {
   return response.arrayBuffer()
 }
 
+const CHUNK = 1 << 20
+
+/** One piece of a book: bytes `start` to `end` (exclusive), and the book's whole size. */
+async function readRange(url: string, start: number, end: number) {
+  const response = await fetch(url, { headers: { Range: `bytes=${start}-${end - 1}` } })
+  if (response.status !== 206) throw new Error(`no byte ranges (${response.status})`)
+  const total = Number(response.headers.get('Content-Range')?.split('/')[1])
+  return { bytes: new Uint8Array(await response.arrayBuffer()), total }
+}
+
+/** Hands pdf.js the pieces it asks for. Given a URL instead, pdf.js first asks for the whole file
+ *  to see whether it can read pieces, and the whole book is read before the first page shows. */
+class BookPieces extends pdfjs.PDFDataRangeTransport {
+  constructor(private readonly url: string, total: number, first: Uint8Array) { super(total, first) }
+  override requestDataRange(begin: number, end: number) {
+    readRange(this.url, begin, end)
+      .then(({ bytes }) => this.onDataRange(begin, bytes))
+      .catch(error => console.warn(`Couldn't read part of the book (${begin}-${end}):`, error))
+  }
+}
+
 /** A PDF book from the library. Read in pieces as pages are shown (study.rs serves byte ranges), so
  *  a 400 MB textbook opens at once; if that doesn't work in this window, the whole file is loaded. */
 export async function loadBook(course: string, file: string) {
   if (isSlideFile(file)) await studySlidesPdf(course, file)
-  const task = pdfjs.getDocument({ url: convertFileSrc(`${course}/${file}`, 'bdbook'), rangeChunkSize: 1 << 20, disableAutoFetch: true, disableStream: true, isEvalSupported: false })
+  const url = convertFileSrc(`${course}/${file}`, 'bdbook')
   try {
-    return await task.promise
+    const { bytes, total } = await readRange(url, 0, CHUNK)
+    if (!Number.isFinite(total) || total <= 0) throw new Error('unknown size')
+    if (bytes.length >= total) return await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise
+    const range = new BookPieces(url, total, bytes)
+    return await pdfjs.getDocument({ range, rangeChunkSize: CHUNK, disableAutoFetch: true, isEvalSupported: false }).promise
   } catch {
-    void task.destroy()
     return pdfjs.getDocument({ data: new Uint8Array(await loadBookBytes(course, file)), isEvalSupported: false }).promise
   }
 }
@@ -44,7 +68,8 @@ export async function resolveOutline(doc: PDFDocumentProxy, items: RawOutline | 
       const dest = typeof item.dest === 'string' ? await doc.getDestination(item.dest) : item.dest as unknown[] | null
       if (Array.isArray(dest) && dest[0]) page = (await doc.getPageIndex(dest[0] as never)) + 1
     } catch { /* a broken link in the book: no page */ }
-    return { title: item.title, page, items: await resolveOutline(doc, item.items) }
+    // Some books pad their titles with invisible control characters, which show as boxes.
+    return { title: item.title.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim(), page, items: await resolveOutline(doc, item.items) }
   }))
 }
 
