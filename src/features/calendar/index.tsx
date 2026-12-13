@@ -6,7 +6,8 @@ import { Card, SectionTitle, Toggle } from '../../ui'
 import type { FeatureManifest } from '../features'
 import { appleStore, CalendarBackground } from './state'
 import { CalendarFeeds } from './FeedSettings'
-const CalendarPage = lazy(() => import('./CalendarPage'))
+const loadCalendarPage = () => import('./CalendarPage')
+const CalendarPage = lazy(loadCalendarPage)
 
 const isMac = typeof navigator !== 'undefined' && navigator.userAgent.includes('Mac')
 
@@ -39,4 +40,4 @@ function CalendarMain() {
   </Card>
 }
 
-export const calendar: FeatureManifest = { id: 'calendar', title: 'Calendar', icon: CalendarDays, Page: CalendarPage, keepAlive: false, Background: CalendarBackground, Settings: CalendarSettings, settingsOrder: 40 }
+export const calendar: FeatureManifest = { id: 'calendar', title: 'Calendar', icon: CalendarDays, Page: CalendarPage, preload: loadCalendarPage, keepAlive: false, Background: CalendarBackground, Settings: CalendarSettings, settingsOrder: 40 }

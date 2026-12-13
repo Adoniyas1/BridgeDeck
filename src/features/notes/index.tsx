@@ -4,7 +4,8 @@ import { isTauri, openPath, pickTransferPaths, vaultSettings, type VaultStatus }
 import { Card, SectionTitle, Toggle } from '../../ui'
 import type { FeatureManifest } from '../features'
 import { NotesBackground, overdueStore } from './state'
-const NotesPage = lazy(() => import('./NotesPage'))
+const loadNotesPage = () => import('./NotesPage')
+const NotesPage = lazy(loadNotesPage)
 
 /** The vault: notes as Markdown files that Obsidian, Logseq or Zettlr can open. */
 function NotesSettings() {
@@ -36,4 +37,4 @@ function NotesSettings() {
 }
 
 /** Notes and checklists, kept on every paired computer (src-tauri/src/bridgelink/notes.rs). */
-export const notes: FeatureManifest = { id: 'notes', title: 'Notes', icon: NotebookPen, Page: NotesPage, Background: NotesBackground, badge: overdueStore, Settings: NotesSettings, settingsOrder: 38 }
+export const notes: FeatureManifest = { id: 'notes', title: 'Notes', icon: NotebookPen, Page: NotesPage, preload: loadNotesPage, Background: NotesBackground, badge: overdueStore, Settings: NotesSettings, settingsOrder: 38 }

@@ -633,11 +633,20 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(tray::on_window_event)
+        // These read files from disk, so they're answered on a background thread: a plain
+        // (synchronous) scheme runs on the window's thread on Windows, which then can't redraw or
+        // respond until the read is done (a textbook page by page, a whole model file).
         // Textbooks for the Study reader, from the library folder only (see study.rs).
-        .register_uri_scheme_protocol(study::SCHEME, |_ctx, request| study::serve(&request))
-        .register_uri_scheme_protocol(models::SCHEME, |_ctx, request| models::serve(&request))
+        .register_asynchronous_uri_scheme_protocol(study::SCHEME, |_ctx, request, responder| {
+            tauri::async_runtime::spawn_blocking(move || responder.respond(study::serve(&request)));
+        })
+        .register_asynchronous_uri_scheme_protocol(models::SCHEME, |_ctx, request, responder| {
+            tauri::async_runtime::spawn_blocking(move || responder.respond(models::serve(&request)));
+        })
         // Manga pages and covers, from the Manga library only (see manga.rs).
-        .register_uri_scheme_protocol(manga::SCHEME, |_ctx, request| manga::serve(&request))
+        .register_asynchronous_uri_scheme_protocol(manga::SCHEME, |_ctx, request, responder| {
+            tauri::async_runtime::spawn_blocking(move || responder.respond(manga::serve(&request)));
+        })
         .invoke_handler(tauri::generate_handler![
             probe_tcp,
             open_external,

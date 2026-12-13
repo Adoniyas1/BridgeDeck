@@ -12,6 +12,7 @@ import { useTabScroll } from '../core/scrollMemory'
 import { closeTab, keepTabs, loadSavedTabs, openOf, openTab, tabsStore, unsplit, type DynamicTab } from '../core/tabs'
 import { Card, SectionTitle } from '../ui'
 import { features } from '../features/registry'
+import { preloadPages } from './preload'
 import { TabAwake } from '../core/awake'
 import { IDLE_UNLOAD_MS, idleToUnload, TIGHT_PERCENT, UNLOADABLE_KINDS, unloadedStore, unloadNowStore } from '../core/memory'
 import { isTauri, safetyStatus } from '../lib/bridge'
@@ -87,6 +88,8 @@ export default function App() {
   const hideSourceUpdate = (at: string) => { setHiddenSourceAt(at); try { localStorage.setItem(HIDDEN_SOURCE_KEY, at) } catch { /* only for this run */ } }
 
   useEffect(() => { void hydrateConfig() }, [])
+  // Sections' code loads in the background once the app has settled, so first opens are instant.
+  useEffect(() => { if (hydrated) return preloadPages(features) }, [hydrated])
   // The browser and books use the whole window under the tab bar, with no page margins.
   // Kept-alive tabs mount when first opened (their code isn't loaded at start-up), then stay.
   const [visited, setVisited] = useState<Set<string>>(() => new Set([active]))

@@ -16,6 +16,10 @@ export type FeatureManifest = {
   keepAlive?: boolean
   /** Load the page at start-up, before it's opened (it polls for notifications). */
   mountAtStart?: boolean
+  /** Fetches the page's code (the same import as its lazy `Page`), so it opens at once the first
+   *  time. Run while the app is idle after start-up (shell/preload.ts); left out for pages too
+   *  heavy to load unasked (CAD). */
+  preload?: () => Promise<unknown>
   /** Mounted once after the config loads, for polling and native state; renders nothing. */
   Background?: ComponentType
   /** Section of the Settings tab; lower `settingsOrder` comes first. */

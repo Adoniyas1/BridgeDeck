@@ -224,9 +224,16 @@ fn new_window(app: &AppHandle, tab: &str, label: &str, url: Url, features: tauri
 }
 
 /// Shows the browser tab's page at `x, y` (`w × h`, logical pixels in the window), creating it on
-/// first use; with `url`, goes there.
+/// first use; with `url`, goes there. Async because it can make a page: a synchronous command runs
+/// inside WebView2's message callback on Windows, and WebView2 never finishes making a page from
+/// there (tauri-apps/tauri#4121), so the window waits for good.
 #[tauri::command]
-pub fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y: f64, w: f64, h: f64) -> Result<(), String> {
+pub async fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y: f64, w: f64, h: f64) -> Result<(), String> {
+    show(app, tab, url, x, y, w, h)
+}
+
+/// `browser_show` for code off the main thread (an async command or a background thread).
+pub fn show(app: AppHandle, tab: String, url: Option<String>, x: f64, y: f64, w: f64, h: f64) -> Result<(), String> {
     let id = label(&tab)?;
     set_shown(&id, true);
     let (pos, size) = crate::placement::bounds(x, y, w, h);
@@ -236,7 +243,7 @@ pub fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y:
         if target.is_none() {
             target = view.url().ok().filter(allowed);
         }
-        let _ = view.close();
+        let _ = close_view(&view);
     }
     if let Some(view) = app.get_webview(&id) {
         view.set_position(pos).map_err(|e| e.to_string())?;
@@ -340,7 +347,7 @@ pub fn browser_show(app: AppHandle, tab: String, url: Option<String>, x: f64, y:
         }
         match crate::extensions::web_data_dir(&app) { Some(data) => builder.data_directory(data), None => builder }
     };
-    window.add_child(builder, pos, size).map_err(|e| format!("Couldn't open the page: {e}"))?;
+    while_creating(&app, || window.add_child(builder, pos, size)).map_err(|e| format!("Couldn't open the page: {e}"))?;
     if let Ok(mut g) = GENERATIONS.lock() {
         g.get_or_insert_with(HashMap::new).insert(id.clone(), generation);
     }
@@ -412,7 +419,7 @@ pub fn browser_close(app: AppHandle, tab: String) -> Result<(), String> {
     set_shown(&label(&tab)?, false);
     forget(&label(&tab)?);
     if let Some(view) = app.get_webview(&label(&tab)?) {
-        view.close().map_err(|e| e.to_string())?;
+        close_view(&view).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
@@ -490,6 +497,39 @@ static SLEPT: Mutex<Option<HashMap<String, Url>>> = Mutex::new(None);
 /// Minutes hidden before a page sleeps (0: never), and the labels kept awake.
 static SLEEP: Mutex<(u64, Vec<String>)> = Mutex::new((15, Vec::new()));
 
+/// Pages being made right now, and pages to close once they're made. Making a page on Windows
+/// waits for WebView2 while running other main-thread work (the sleeper, other commands); a page
+/// closed from there wants the lock the page being made holds, and the window freezes for good.
+static CREATING: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static CLOSE_AFTER: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// Makes a page (`add_child`), holding back closes until it's made.
+pub fn while_creating<T>(app: &AppHandle, make: impl FnOnce() -> T) -> T {
+    use std::sync::atomic::Ordering;
+    CREATING.fetch_add(1, Ordering::SeqCst);
+    let made = make();
+    if CREATING.fetch_sub(1, Ordering::SeqCst) == 1 {
+        let labels = CLOSE_AFTER.lock().map(|mut l| std::mem::take(&mut *l)).unwrap_or_default();
+        for label in labels {
+            if let Some(view) = app.get_webview(&label) {
+                let _ = view.close();
+            }
+        }
+    }
+    made
+}
+
+/// Closes a page now, or once the page being made is made.
+fn close_view<R: tauri::Runtime>(view: &tauri::Webview<R>) -> tauri::Result<()> {
+    if CREATING.load(std::sync::atomic::Ordering::SeqCst) > 0 {
+        if let Ok(mut later) = CLOSE_AFTER.lock() {
+            later.push(view.label().to_string());
+            return Ok(());
+        }
+    }
+    view.close()
+}
+
 /// A page (any webview label: "browser-…", "chatgpt") was shown or hidden.
 pub fn note_shown(label: &str, on: bool) {
     if let Ok(mut map) = HIDDEN_SINCE.lock() {
@@ -529,7 +569,7 @@ fn sleep_hidden(app: &AppHandle, after: std::time::Duration) -> usize {
         if let Ok(mut map) = HIDDEN_SINCE.lock() {
             map.get_or_insert_with(HashMap::new).remove(&label);
         }
-        let _ = view.close();
+        let _ = close_view(&view);
         slept += 1;
     }
     if slept > 0 {
